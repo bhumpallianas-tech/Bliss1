@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Administration — Blissful Abodes{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Director</p>
+    <h1>Admin dashboard</h1>
+    <p class="muted">Backend: {{ aws.storage_backend }}{% if aws.storage_backend == 'dynamodb' and not aws.dynamodb_ready %} — DynamoDB is not reachable{% endif %} · SNS topic {{ 'configured' if aws.sns_topic_configured else 'not configured' }}</p>
+  </div>
+</section>
+<section class="dash-section">
+  <div class="container">
+    <div class="stat-row">
+      <div class="stat"><span>Users</span><strong>{{ stats.total_users }}</strong></div>
+      <div class="stat"><span>Rooms</span><strong>{{ stats.total_rooms }}</strong></div>
+      <div class="stat"><span>Bookings</span><strong>{{ stats.total_bookings }}</strong></div>
+      <div class="stat"><span>Occupancy</span><strong>{{ stats.occupancy_percent }}%</strong></div>
+    </div>
+
+    <div class="panel mt-4">
+      <h3>Customers &amp; staff</h3>
+      {% for user in users %}
+        <div class="booking-line">
+          <div>
+            <strong>{{ user.name }}</strong>
+            <div class="muted">{{ user.email }} · {{ user.phone }}</div>
+          </div>
+          <form class="d-flex gap-2" method="post" action="{{ url_for('admin.set_role', user_id=user.user_id) }}">
+            <select class="form-select form-select-sm" name="role">
+              {% for role in ['guest','staff','admin'] %}
+                <option value="{{ role }}" {% if user.role == role %}selected{% endif %}>{{ role }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-gold btn-sm" type="submit">Save role</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="panel mt-4">
+      <h3>Manage rooms</h3>
+      {% for room in rooms %}
+        <div class="booking-line">
+          <div>
+            <strong>{{ room.name }}</strong>
+            <div class="muted">{{ room.room_type }} · ${{ room.price }} · {{ 'online' if room.is_active else 'offline' }}</div>
+          </div>
+          <form method="post" action="{{ url_for('admin.toggle_room', room_id=room.room_id) }}">
+            <input type="hidden" name="next" value="admin">
+            <input type="hidden" name="is_active" value="{{ '0' if room.is_active else '1' }}">
+            <button class="btn btn-gold-outline btn-sm" type="submit">{{ 'Take offline' if room.is_active else 'Make available' }}</button>
+          </form>
+        </div>
+      {% endfor %}
+      <hr>
+      <h4 class="mt-3">Add or update a room</h4>
+      <form method="post" action="{{ url_for('admin.save_room') }}" class="row g-3">
+        <div class="col-md-4"><label>Room ID (blank to create)</label><input class="form-control" name="room_id" placeholder="rm-401"></div>
+        <div class="col-md-4"><label>Name</label><input class="form-control" name="name" required></div>
+        <div class="col-md-4"><label>Type</label><input class="form-control" name="room_type" required></div>
+        <div class="col-md-3"><label>Price</label><input class="form-control" type="number" name="price" min="1" required></div>
+        <div class="col-md-3"><label>Capacity</label><input class="form-control" type="number" name="capacity" min="1" value="2" required></div>
+        <div class="col-md-3"><label>Size (sqft)</label><input class="form-control" type="number" name="size_sqft"></div>
+        <div class="col-md-3"><label>Beds</label><input class="form-control" name="beds" placeholder="1 King"></div>
+        <div class="col-12"><label>Description</label><textarea class="form-control" name="description" rows="2"></textarea></div>
+        <div class="col-md-8"><label>Image URL</label><input class="form-control" name="image"></div>
+        <div class="col-md-4"><label>Amenities (comma separated)</label><input class="form-control" name="amenities"></div>
+        <div class="col-md-4">
+          <label>Status</label>
+          <select class="form-select" name="is_active"><option value="1">Online</option><option value="0">Offline</option></select>
+        </div>
+        <div class="col-12"><button class="btn btn-gold" type="submit">Save room</button></div>
+      </form>
+    </div>
+
+    <div class="panel mt-4">
+      <h3>All bookings</h3>
+      {% for booking in bookings %}
+        <div class="booking-line">
+          <div>
+            <strong>{{ booking.booking_id }}</strong>
+            <div class="muted">{{ booking.guest_name }} · {{ booking.room_name }} · {{ booking.check_in }} → {{ booking.check_out }} · {{ booking.status }} · ${{ '%.2f'|format(booking.amount) }}</div>
+          </div>
+          <form method="post" action="{{ url_for('bookings.cancel', booking_id=booking.booking_id) }}" onsubmit="return confirm('Cancel this booking?');">
+            <input type="hidden" name="next" value="{{ url_for('admin.dashboard') }}">
+            {% if booking.status not in ['cancelled','completed'] %}
+              <button class="btn btn-gold-outline btn-sm" type="submit">Cancel</button>
+            {% endif %}
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

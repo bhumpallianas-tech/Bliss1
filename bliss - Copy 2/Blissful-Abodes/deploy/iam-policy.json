@@ -1,0 +1,33 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DynamoDBBlissfulAbodes",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:DescribeTable",
+        "dynamodb:TransactWriteItems"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/BlissfulAbodesUsers",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/BlissfulAbodesUsers/index/*",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/BlissfulAbodesRooms",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/BlissfulAbodesBookings",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/BlissfulAbodesBookings/index/*",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/BlissfulAbodesOccupancy"
+      ]
+    },
+    {
+      "Sid": "SNSPublishBookingNotices",
+      "Effect": "Allow",
+      "Action": ["sns:Publish"],
+      "Resource": "arn:aws:sns:REGION:ACCOUNT_ID:BlissfulAbodesBookings"
+    }
+  ]
+}

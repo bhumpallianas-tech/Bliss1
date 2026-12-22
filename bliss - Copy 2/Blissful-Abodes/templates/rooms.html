@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Rooms — Blissful Abodes{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Accommodations</p>
+    <h1>Available rooms</h1>
+    <form class="filter-bar" method="get" action="{{ url_for('rooms.rooms') }}">
+      <input class="form-control" type="date" name="check_in" value="{{ check_in }}" min="{{ today }}" required>
+      <input class="form-control" type="date" name="check_out" value="{{ check_out }}" min="{{ today }}" required>
+      <select class="form-select" name="guests">
+        {% for n in [1,2,3,4] %}
+          <option value="{{ n }}" {% if guests|string == n|string %}selected{% endif %}>{{ n }} guest{% if n > 1 %}s{% endif %}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-gold" type="submit">Check availability</button>
+    </form>
+    {% if error %}<p class="text-danger mt-3">{{ error }}</p>{% endif %}
+    {% if searched and not error %}
+      <p class="muted mt-3">Showing rooms free from {{ check_in }} to {{ check_out }}.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="rooms-grid">
+  <div class="container">
+    {% if not rooms %}
+      <div class="empty-state">No rooms match those dates. Try another stay, or browse without dates.</div>
+    {% endif %}
+    <div class="row g-4">
+      {% for room in rooms %}
+      <div class="col-lg-6">
+        <article class="room-row">
+          <div class="room-photo" style="background-image:url('{{ room.image }}')"></div>
+          <div class="room-body">
+            <p class="room-type">{{ room.room_type }} · {{ room.beds }} · sleeps {{ room.capacity }}</p>
+            <h2>{{ room.name }}</h2>
+            <p>{{ room.description }}</p>
+            <ul class="amenity-list">
+              {% for item in room.amenities[:4] %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+              <div>
+                <strong class="price">${{ room.price }}</strong>
+                <span class="muted"> / night</span>
+                <div>
+                  {% if room.is_active %}
+                    <span class="status-pill open">Available to book</span>
+                  {% else %}
+                    <span class="status-pill closed">Offline</span>
+                  {% endif %}
+                </div>
+              </div>
+              {% if searched %}
+                <a class="btn btn-gold" href="{{ url_for('bookings.book', room_id=room.room_id, check_in=check_in, check_out=check_out, guests=guests) }}">Book now</a>
+              {% else %}
+                <a class="btn btn-gold" href="{{ url_for('bookings.book', room_id=room.room_id) }}">Book now</a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

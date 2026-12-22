@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}My stay — Blissful Abodes{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Guest</p>
+    <h1>Hello, {{ profile.name.split(' ')[0] }}</h1>
+  </div>
+</section>
+<section class="dash-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="panel">
+          <h3>Profile</h3>
+          <p><strong>{{ profile.name }}</strong></p>
+          <p>{{ profile.email }}</p>
+          <p>{{ profile.phone }}</p>
+          <p class="status-pill open">{{ profile.role }}</p>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="panel">
+          <h3>Current bookings</h3>
+          {% if not current_bookings %}
+            <p class="muted">No upcoming stays. <a href="{{ url_for('rooms.rooms') }}">Browse rooms</a>.</p>
+          {% endif %}
+          {% for booking in current_bookings %}
+            <div class="booking-line">
+              <div>
+                <strong>{{ booking.room_name }}</strong>
+                <div class="muted">{{ booking.check_in }} → {{ booking.check_out }} · {{ booking.nights }} night{% if booking.nights != 1 %}s{% endif %} · {{ booking.guests }} guests</div>
+                <div class="muted">{{ booking.booking_id }} · ${{ '%.2f'|format(booking.amount) }} · {{ booking.status }}</div>
+              </div>
+              <form method="post" action="{{ url_for('bookings.cancel', booking_id=booking.booking_id) }}" onsubmit="return confirm('Cancel this reservation?');">
+                <input type="hidden" name="next" value="{{ url_for('auth.customer_dashboard') }}">
+                <button class="btn btn-gold-outline btn-sm" type="submit">Cancel</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="panel mt-4">
+          <h3>Booking history</h3>
+          {% if not history %}
+            <p class="muted">No past bookings yet.</p>
+          {% endif %}
+          {% for booking in history %}
+            <div class="booking-line">
+              <div>
+                <strong>{{ booking.room_name }}</strong>
+                <div class="muted">{{ booking.check_in }} → {{ booking.check_out }} · {{ booking.status }} · ${{ '%.2f'|format(booking.amount) }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

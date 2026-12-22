@@ -1,0 +1,14 @@
+[Unit]
+Description=Blissful Abodes Flask app
+After=network.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/Blissful-Abodes
+EnvironmentFile=/home/ubuntu/Blissful-Abodes/.env
+ExecStart=/home/ubuntu/Blissful-Abodes/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

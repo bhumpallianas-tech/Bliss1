@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Reserve {{ room.name }} — Blissful Abodes{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Reservation</p>
+    <h1>Confirm your stay</h1>
+  </div>
+</section>
+<section class="booking-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <article class="room-row">
+          <div class="room-photo" style="background-image:url('{{ room.image }}')"></div>
+          <div class="room-body">
+            <p class="room-type">{{ room.room_type }}</p>
+            <h2>{{ room.name }}</h2>
+            <p>{{ room.description }}</p>
+            <p class="muted">Sleeps {{ room.capacity }} · {{ room.beds }} · ${{ room.price }} per night</p>
+          </div>
+        </article>
+        <form class="panel mt-4" method="post" action="{{ url_for('bookings.book', room_id=room.room_id) }}" id="booking-form">
+          <h3>Guest details</h3>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label>Name</label>
+              <input class="form-control" value="{{ profile.name }}" readonly>
+            </div>
+            <div class="col-md-6">
+              <label>Email</label>
+              <input class="form-control" value="{{ profile.email }}" readonly>
+            </div>
+            <div class="col-md-6">
+              <label>Phone</label>
+              <input class="form-control" value="{{ profile.phone }}" readonly>
+            </div>
+            <div class="col-md-6">
+              <label for="guests">Guests</label>
+              <input class="form-control" type="number" min="1" max="{{ room.capacity }}" id="guests" name="guests" value="{{ guests }}" required>
+            </div>
+            <div class="col-md-6">
+              <label for="check_in">Check-in</label>
+              <input class="form-control" type="date" id="check_in" name="check_in" min="{{ today }}" value="{{ check_in }}" required>
+            </div>
+            <div class="col-md-6">
+              <label for="check_out">Check-out</label>
+              <input class="form-control" type="date" id="check_out" name="check_out" min="{{ today }}" value="{{ check_out }}" required>
+            </div>
+            <div class="col-12">
+              <label for="notes">Notes for the house (optional)</label>
+              <textarea class="form-control" id="notes" name="notes" rows="3">{{ notes }}</textarea>
+            </div>
+          </div>
+          {% if date_error %}<p class="text-danger mt-3">{{ date_error }}</p>{% endif %}
+          {% if available == false %}<p class="text-danger mt-3">Those dates are already reserved.</p>{% endif %}
+          <button class="btn btn-gold mt-4" type="submit" {% if available == false %}disabled{% endif %}>Confirm booking</button>
+        </form>
+      </div>
+      <div class="col-lg-5">
+        <aside class="summary-card" data-nightly="{{ room.price }}">
+          <h3>Stay summary</h3>
+          <p><span>Room</span><strong>{{ room.name }}</strong></p>
+          <p><span>Nightly rate</span><strong>${{ room.price }}</strong></p>
+          <p><span>Nights</span><strong id="summary-nights">{{ nights or 0 }}</strong></p>
+          <p class="total"><span>Total</span><strong id="summary-total">${{ '%.2f'|format(total or 0) }}</strong></p>
+          <p class="muted">No payment is collected online. The front desk settles the stay on arrival.</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

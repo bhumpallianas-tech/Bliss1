@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Staff — Blissful Abodes{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Housekeeping &amp; desk</p>
+    <h1>Staff dashboard</h1>
+  </div>
+</section>
+<section class="dash-section">
+  <div class="container">
+    <div class="stat-row">
+      <div class="stat"><span>Active stays</span><strong>{{ stats.active_bookings }}</strong></div>
+      <div class="stat"><span>Rooms</span><strong>{{ stats.total_rooms }}</strong></div>
+      <div class="stat"><span>Occupancy today</span><strong>{{ stats.occupancy_percent }}%</strong></div>
+    </div>
+
+    <div class="panel mt-4">
+      <h3>Room availability</h3>
+      {% for room in rooms %}
+        <div class="booking-line">
+          <div>
+            <strong>{{ room.name }}</strong>
+            <div class="muted">{{ room.room_type }} · ${{ room.price }}
+              {% if room.is_active %}<span class="status-pill open">Online</span>{% else %}<span class="status-pill closed">Offline</span>{% endif %}
+            </div>
+          </div>
+          <form method="post" action="{{ url_for('admin.toggle_room', room_id=room.room_id) }}">
+            {% if room.is_active %}
+              <input type="hidden" name="is_active" value="0">
+              <button class="btn btn-gold-outline btn-sm" type="submit">Take offline</button>
+            {% else %}
+              <input type="hidden" name="is_active" value="1">
+              <button class="btn btn-gold btn-sm" type="submit">Make available</button>
+            {% endif %}
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="panel mt-4">
+      <h3>All bookings</h3>
+      {% for booking in bookings %}
+        <div class="booking-line">
+          <div>
+            <strong>{{ booking.guest_name }} · {{ booking.room_name }}</strong>
+            <div class="muted">{{ booking.check_in }} → {{ booking.check_out }} · {{ booking.booking_id }} · ${{ '%.2f'|format(booking.amount) }}</div>
+          </div>
+          <form class="d-flex gap-2" method="post" action="{{ url_for('admin.update_status', booking_id=booking.booking_id) }}">
+            <select class="form-select form-select-sm" name="status">
+              {% for status in ['confirmed','checked_in','completed','cancelled'] %}
+                <option value="{{ status }}" {% if booking.status == status %}selected{% endif %}>{{ status }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-gold btn-sm" type="submit">Update</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

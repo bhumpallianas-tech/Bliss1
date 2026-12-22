@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Blissful Abodes — A quieter kind of stay{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-media" style="background-image:url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=2000&q=80')"></div>
+  <div class="hero-overlay"></div>
+  <div class="container hero-copy">
+    <p class="eyebrow">Harbor District · Est. 2014</p>
+    <h1>Stay where the evening slows down.</h1>
+    <p class="lead">Blissful Abodes is a small hotel of six carefully kept rooms, a courtyard kitchen, and staff who remember how you take your coffee.</p>
+  </div>
+</section>
+
+<section class="search-panel">
+  <div class="container">
+    <form class="search-card" action="{{ url_for('rooms.rooms') }}" method="get">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label for="check_in">Check-in</label>
+          <input class="form-control" type="date" id="check_in" name="check_in" min="{{ today }}" required>
+        </div>
+        <div class="col-md-3">
+          <label for="check_out">Check-out</label>
+          <input class="form-control" type="date" id="check_out" name="check_out" min="{{ today }}" required>
+        </div>
+        <div class="col-md-3">
+          <label for="guests">Guests</label>
+          <select class="form-select" id="guests" name="guests">
+            <option value="1">1 guest</option>
+            <option value="2" selected>2 guests</option>
+            <option value="3">3 guests</option>
+            <option value="4">4 guests</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <button class="btn btn-gold w-100" type="submit">Search rooms</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="intro-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <p class="eyebrow">The house</p>
+        <h2>A hotel that still feels like a residence.</h2>
+        <p>We restored a 1920s townhouse facing the inner harbor. Rooms are few on purpose. Breakfast is served in the courtyard when weather allows, and otherwise beside the library fire.</p>
+        <p>Bookings are held against real availability. If a date is taken, it is taken — there are no phantom rooms and no placeholder confirmations.</p>
+      </div>
+      <div class="col-lg-6">
+        <div class="intro-photo" style="background-image:url('https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1400&q=80')"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="featured-section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Stay</p>
+      <h2>Featured rooms</h2>
+    </div>
+    <div class="row g-4">
+      {% for room in featured_rooms %}
+      <div class="col-md-4">
+        <article class="room-card">
+          <div class="room-photo" style="background-image:url('{{ room.image }}')"></div>
+          <div class="room-body">
+            <p class="room-type">{{ room.room_type }}</p>
+            <h3>{{ room.name }}</h3>
+            <p>{{ room.description }}</p>
+            <div class="room-meta">
+              <strong>${{ room.price }}</strong> <span>per night</span>
+            </div>
+            <a class="btn btn-gold-outline" href="{{ url_for('rooms.rooms') }}">View all rooms</a>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
